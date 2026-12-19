@@ -273,7 +273,14 @@ mod tests {
         let probe: Probe =
             last_json_line(&run(&probe_argv("", dir.path().to_str().unwrap(), false))).unwrap();
         assert!(probe.user && probe.workdir && probe.prepared.is_empty());
-        assert!(probe.vcpu > 0 && probe.mem_kib > 0 && probe.disk_bytes > 0);
+        assert!(probe.vcpu > 0 && probe.disk_bytes > 0);
+        // The probe runs in a Linux capsule and reads memory from /proc/meminfo, which only a
+        // Linux host has: on macOS it answers 0, as it would in a guest without /proc.
+        if cfg!(target_os = "linux") {
+            assert!(probe.mem_kib > 0);
+        } else {
+            assert_eq!(probe.mem_kib, 0);
+        }
         let nobody: Probe =
             last_json_line(&run(&probe_argv("no-such-user-x", "/tmp", false))).unwrap();
         assert!(!nobody.user && !nobody.workdir);

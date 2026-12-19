@@ -37,11 +37,11 @@ create fails.
 
 ### On the Free plan
 
-A new Capsulate team starts on Free: one computer at a time, each ending at minute 60 whatever lifetime MagicMtn
-gives it, and only the `capsulate-1c2g` offering (the larger two are refused). A Free computer with internet access
-also has a capped upload rate and a few more ports closed (mining pools, IRC, Tor, Telnet). Buy any credit pack or
-plan in the dashboard to lift these limits, or request access at [capsulate.dev](https://capsulate.dev) if you need
-more than Free before you buy.
+A new Capsulate team starts on Free: one computer at a time, each ending by minute 60 even when MagicMtn gives it a
+longer lifetime, and only the `capsulate-1c2g` offering (the larger two are refused). A Free computer with internet
+access also has a capped upload rate and a few more ports closed (mining pools, IRC, Tor, Telnet). Buy any credit pack
+or plan in the dashboard to lift these limits, or write to hello@capsulate.dev if you need more than Free before you
+buy.
 
 ## Get a Capsulate API key
 
@@ -107,7 +107,7 @@ Variables for every command go in the template's `/etc/environment`.
 Keep its ID so you can terminate it even if the command inside the computer fails.
 
 ```sh
-id=$(magic computer new --local --provider capsulate --image "$image" --vcpu 2 --ram 4 --restricted)
+id=$(magic computer new --local --provider capsulate --image "$image" --vcpu 1 --ram 2 --restricted)
 echo "$id"
 magic computer exec --local "$id" -- /bin/pwd
 magic computer terminate --local "$id" --yes
@@ -118,8 +118,9 @@ access when your workspace permits it. Every computer also ends on its own at th
 up to a whole minute.
 
 MagicMtn's default computer has 1 GiB of RAM, which no Capsulate size offers, so always pass `--ram 2`, `--ram 4` or
-`--ram 8` with the matching `--vcpu`. When the provider refuses a create (an unmapped image, a list of destinations),
-the CLI reports that the sandbox operation failed and the server's terminal shows the provider's reason.
+`--ram 8` with the matching `--vcpu` (a Free team runs `--vcpu 1 --ram 2`). When the provider refuses a create (an
+unmapped image, a list of destinations), the CLI reports that the sandbox operation failed and the server's terminal
+shows the provider's reason.
 
 ## How it works
 
