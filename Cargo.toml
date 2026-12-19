@@ -1,0 +1,54 @@
+[package]
+name = "magicmtn-provider-capsulate"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+license = "Apache-2.0"
+description = "Capsulate provider for MagicMtn: run MagicMtn computers as Capsulate capsules (KVM virtual machines)"
+repository = "https://github.com/capsulatedev/magicmtn-provider"
+keywords = ["magicmtn", "capsulate", "sandbox", "vm"]
+
+# MagicMtn reads the RPC protocol of a package from here: 4 is the credentialed protocol with
+# structured failures (provider-sdk docs/integration.md).
+[package.metadata.magicmtn]
+protocol-version = 4
+
+[lib]
+name = "magicmtn_provider_capsulate"
+path = "src/lib.rs"
+
+[[bin]]
+name = "magicmtn-provider-capsulate"
+path = "src/main.rs"
+
+[dependencies]
+magicmtn-sdk = "0.1.0"
+magicmtn-provider-framework = "0.1.0"
+anyhow = "1"
+base64 = "0.22"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+time = { version = "0.3", features = ["parsing"] }
+tokio = { version = "1", features = ["macros", "rt", "time"] }
+uuid = { version = "1", features = ["v4"] }
+zeroize = "1.8"
+
+[dev-dependencies]
+magicmtn-provider-framework = { version = "0.1.0", features = ["host"] }
+axum = "0.8"
+flate2 = "1"
+sha2 = "0.10"
+tar = "0.4"
+tempfile = "3"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time", "net", "sync"] }
+
+# A provider package holds an executable of at most 64 MiB; a debug build with full debug
+# information is bigger, and the end-to-end test installs the debug build.
+[profile.dev]
+debug = "line-tables-only"
+
+# The packaged executable carries no symbols.
+[profile.release]
+strip = true
