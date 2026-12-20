@@ -53,12 +53,18 @@ while sel.get_map():
             sel.unregister(key.fileobj); continue
         out=kept[key.data]; room=max(0,limit-len(out))
         out.extend(chunk[:room]); truncated=truncated or len(chunk)>room
+code=None
+if not timed_out:
+    try:
+        code=proc.wait(timeout=max(0.0,timeout-(time.monotonic()-start)))
+    except subprocess.TimeoutExpired:
+        timed_out=True
 if timed_out:
     try:
         os.killpg(proc.pid,signal.SIGKILL)
     except ProcessLookupError:
         pass
-code=proc.wait()
+    proc.wait()
 def text(b):
     return bytes(b).decode('utf-8','replace').encode('utf-8')[:limit].decode('utf-8','ignore')
 print(json.dumps({'stdout':text(kept['stdout']),'stderr':text(kept['stderr']),'exit_code':None if timed_out else code,'elapsed_ms':ms(),'timed_out':timed_out,'truncated':truncated},separators=(',',':')))
@@ -256,6 +262,23 @@ mod tests {
         assert!(slow.timed_out);
         assert_eq!(slow.exit_code, None);
         assert_eq!(slow.stdout, "begun\n");
+        assert!(started.elapsed() < std::time::Duration::from_secs(10));
+
+        // A command that closes stdout and stderr and keeps running is still ended at its timeout,
+        // and the time it took is not reported as success.
+        let started = std::time::Instant::now();
+        let quiet: magicmtn_sdk::ExecResult = last_json_line(&run(&exec_argv(
+            "/bin/sh",
+            &["-c".into(), "echo begun; exec >&- 2>&-; sleep 30".into()],
+            400,
+            1024,
+            "",
+            cwd,
+        )))
+        .unwrap();
+        assert!(quiet.timed_out);
+        assert_eq!(quiet.exit_code, None);
+        assert_eq!(quiet.stdout, "begun\n");
         assert!(started.elapsed() < std::time::Duration::from_secs(10));
 
         let missing: magicmtn_sdk::ExecResult =

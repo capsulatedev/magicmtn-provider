@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1
+
+- A command that closes its output and error streams and keeps running is now stopped with its process group at its
+  timeout and reported as timed out. Before, the exec wrapper stopped watching the clock once both streams closed: the
+  command kept running, and the exec either ended a few seconds past its timeout with an unknown outcome or, when the
+  command finished in that margin, reported success. Reported by the MagicMtn maintainer.
+
 ## 0.1.0
 
 First release, on the MagicMtn provider SDK 0.1.0 (credentialed protocol 4).
